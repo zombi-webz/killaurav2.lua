@@ -1,0 +1,55 @@
+local tool = script.Parent
+local player = game.Players.LocalPlayer
+
+local RANGE = 20
+local DAMAGE = 25
+local COOLDOWN = 0.5
+
+local debounce = false
+
+tool.Activated:Connect(function()
+	if debounce then return end
+	debounce = true
+
+	local character = player.Character
+	if not character then
+		debounce = false
+		return
+	end
+
+	local humanoid = character:FindFirstChild("Humanoid")
+	local root = character:FindFirstChild("HumanoidRootPart")
+
+	if not humanoid or not root then
+		debounce = false
+		return
+	end
+
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	local animation = tool:FindFirstChildOfClass("Animation")
+
+	if animator and animation then
+		local track = animator:LoadAnimation(animation)
+		track:Play()
+	end
+
+	for _, otherPlayer in pairs(game.Players:GetPlayers()) do
+		if otherPlayer ~= player and otherPlayer.Character then
+			local targetRoot = otherPlayer.Character:FindFirstChild("HumanoidRootPart")
+
+			if targetRoot then
+				local distance = (targetRoot.Position - root.Position).Magnitude
+
+				if distance <= RANGE then
+					local targetHumanoid = otherPlayer.Character:FindFirstChild("Humanoid")
+					if targetHumanoid then
+						targetHumanoid:TakeDamage(DAMAGE)
+					end
+				end
+			end
+		end
+	end
+
+	task.wait(COOLDOWN)
+	debounce = false
+end)
